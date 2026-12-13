@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "packs": [
+    {
+      "city": "bayarea",
+      "name_zh": "旧金山湾区",
+      "name_en": "SF Bay Area",
+      "version": "20261212",
+      "count": 4386,
+      "file": "bayarea.sqlite.deflate",
+      "bytes": 783968,
+      "raw_bytes": 3186688,
+      "sha256": "75bd7d5481202e92f2a8d12382fc95f3ffb39acc952d7a44c70ba92dcbaf88ef",
+      "bbox": [
+        37.18,
+        -122.56,
+        37.93,
+        -121.75
+      ]
+    },
+    {
+      "city": "beijing",
+      "name_zh": "北京",
+      "name_en": "Beijing",
+      "version": "20261213",
+      "count": 4134,
+      "file": "beijing.sqlite.deflate",
+      "bytes": 733335,
+      "raw_bytes": 2539520,
+      "sha256": "1355e160b5e7d3f5c226ff3a5eeb298a277c3179fe076834cb5fbbf41186405c",
+      "bbox": [
+        39.65,
+        115.88,
+        40.46,
+        116.75
+      ]
+    },
+    {
+      "city": "losangeles",
+      "name_zh": "洛杉矶",
+      "name_en": "Los Angeles",
+      "version": "20261212",
+      "count": 4391,
+      "file": "losangeles.sqlite.deflate",
+      "bytes": 813110,
+      "raw_bytes": 3567616,
+      "sha256": "0e74a31bb33506fb407fe0eefcd7f5312b56e8b8ad7af2f011236e576620f7bb",
+      "bbox": [
+        33.7,
+        -118.7,
+        34.33,
+        -118.0
+      ]
+    },
+    {
+      "city": "nanjing",
+      "name_zh": "南京",
+      "name_en": "Nanjing",
+      "version": "20261213",
+      "count": 722,
+      "file": "nanjing.sqlite.deflate",
+      "bytes": 154945,
+      "raw_bytes": 516096,
+      "sha256": "8d4c915cb55fa41bed9fa4264b5ff3f63800c8f7c91c8e3541c198dce2033f1e",
+      "bbox": [
+        31.7,
+        118.45,
+        32.25,
+        119.1
+      ]
+    },
+    {
+      "city": "seattle",
+      "name_zh": "西雅图",
+      "name_en": "Seattle",
+      "version": "20261212",
+      "count": 2059,
+      "file": "seattle.sqlite.deflate",
+      "bytes": 374860,
+      "raw_bytes": 1638400,
+      "sha256": "28fe434c3ea2d3f8fd6d9ebafb0af6e533861e1cccaa37285b2723d87e698bbf",
+      "bbox": [
+        47.42,
+        -122.54,
+        47.94,
+        -122.06
+      ]
+    },
+    {
+      "city": "shanghai",
+      "name_zh": "上海",
+      "name_en": "Shanghai",
+      "version": "20261213",
+      "count": 1930,
+      "file": "shanghai.sqlite.deflate",
+      "bytes": 387432,
+      "raw_bytes": 1302528,
+      "sha256": "4341ee40cde1745ddd445ed01205a44b54b3bce14ff0e16c66ffb247f0deb4e4",
+      "bbox": [
+        30.9,
+        121.15,
+        31.45,
+        121.95
+      ]
+    },
+    {
+      "city": "tokyo",
+      "name_zh": "东京",
+      "name_en": "Tokyo",
+      "version": "20261212",
+      "count": 4209,
+      "file": "tokyo.sqlite.deflate",
+      "bytes": 665388,
+      "raw_bytes": 2396160,
+      "sha256": "a262489d50431644b6d6ca594520998b51c6df6816eb786bf85699b3af25f707",
+      "bbox": [
+        35.53,
+        139.56,
+        35.82,
+        139.92
+      ]
+    },
+    {
+      "city": "xiamen",
+      "name_zh": "厦门",
+      "name_en": "Xiamen",
+      "version": "20261213",
+      "count": 259,
+      "file": "xiamen.sqlite.deflate",
+      "bytes": 64211,
+      "raw_bytes": 212992,
+      "sha256": "6f66453e473a733e964e6b22042dbd09333fecea637a2b0811da2a8a07809d50",
+      "bbox": [
+        24.4,
+        117.95,
+        24.62,
+        118.25
+      ]
+    }
+  ]
+}

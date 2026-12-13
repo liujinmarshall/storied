@@ -1,0 +1,33 @@
+pipeline/work/
+__pycache__/
+.pytest_cache/
+packs/*.sqlite
+packs/*.deflate
+ios/HistoryNearby/BundledPacks/*.sqlite
+xcuserdata/
+DerivedData/
+
+# macOS / 本地构建
+.DS_Store
+build/
+.venv/
+*.sqlite-wal
+*.sqlite-shm
+
+# 密钥
+.env*
+*.p8
+*.p12
+*.pem
+*.mobileprovision
+
+# 截图和手工备份
+screenshots/
+.backup-*/
+ios-backup-*/
+packs/backup-*/
+*.bak-*
+
+# 地图原始下载
+*.osm.pbf
+*.pbf

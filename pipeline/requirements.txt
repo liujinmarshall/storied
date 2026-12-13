@@ -1,0 +1,2 @@
+anthropic>=2.19
+osmium>=4  # only for work/new5/osm_extract.py (offline OSM extracts)
