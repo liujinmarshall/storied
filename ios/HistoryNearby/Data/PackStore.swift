@@ -33,6 +33,12 @@ final class PackStore {
     }
 
     private(set) var installed: [Installed] = []
+    /// Pictures by city. They come with the app; a city without them just has no pictures.
+    @ObservationIgnored private lazy var photos: [String: PhotoDatabase] = {
+        let urls = (Bundle.main.urls(forResourcesWithExtension: "photos", subdirectory: nil) ?? [])
+            + (Bundle.main.urls(forResourcesWithExtension: "photos", subdirectory: "BundledPacks") ?? [])
+        return Dictionary(urls.compactMap(PhotoDatabase.init(url:)).map { ($0.city, $0) }, uniquingKeysWith: { a, _ in a })
+    }()
     private(set) var remote: [RemotePack] = []
     private(set) var downloading: Set<String> = []
     var lastError: String?
@@ -88,6 +94,8 @@ final class PackStore {
     func covers(latitude: Double, longitude: Double) -> Bool {
         installed.contains { $0.db.contains(latitude: latitude, longitude: longitude) }
     }
+
+    func photo(for story: Story) -> StoryPhoto? { photos[story.city]?.photo(story.key) }
 
     // MARK: Network (only when the user asks, or on launch to check for updates)
 

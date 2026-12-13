@@ -38,7 +38,7 @@ struct NearbyListView: View {
             }
         }
         .listStyle(.plain)
-        .navigationTitle(model.browseCenter == nil ? String(localized: "附近的历史")
+        .navigationTitle(model.browseCenter == nil ? "Storied"
                          : (model.browseName ?? String(localized: "地图选点附近")))
         .navigationDestination(for: Story.self) { StoryDetailView(story: $0) }
         .toolbar {

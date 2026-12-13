@@ -53,6 +53,16 @@
         }
       }
     },
+    "%@的图片": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Picture of %@"
+          }
+        }
+      }
+    },
     "%lld 条 · %@ · 版本 %@": {
       "localizations": {
         "en": {
@@ -337,6 +347,26 @@
         }
       }
     },
+    "作者不详": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown author"
+          }
+        }
+      }
+    },
+    "你的坐标只在本机使用：附近查询全部在本机完成，App 没有账号，不上传坐标或行程。匿名使用统计只发送城市名、使用情况和设备型号等基本信息，可以随时关闭。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your coordinates are used only on this device: every nearby search runs locally, the app has no accounts, and no coordinates or trips are uploaded. Anonymous usage statistics send only the city name, usage and basics such as the device model, and can be turned off at any time."
+          }
+        }
+      }
+    },
     "保存并检查更新": {
       "localizations": {
         "en": {
@@ -397,6 +427,16 @@
         }
       }
     },
+    "匿名使用统计": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anonymous usage statistics"
+          }
+        }
+      }
+    },
     "南": {
       "localizations": {
         "en": {
@@ -447,12 +487,22 @@
         }
       }
     },
-    "在“地图”中打开": {
+    "图片来自维基共享资源，作者和许可见每张图下方。打开有图片的故事时，App 会向维基媒体的服务器下载大图，对方能看到你的 IP 地址和所看的图片；不会发送坐标。": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open in Maps"
+            "value": "Pictures come from Wikimedia Commons; the author and license are under each one. When you open a story with a picture, the app downloads the large version from Wikimedia's servers, which can see your IP address and which picture it is. Your coordinates are never sent."
+          }
+        }
+      }
+    },
+    "图：%@，维基共享资源": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo: %@, Wikimedia Commons"
           }
         }
       }
@@ -577,6 +627,16 @@
         }
       }
     },
+    "导航前往": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Directions"
+          }
+        }
+      }
+    },
     "已关闭精确位置，列表按大致位置排序。": {
       "localizations": {
         "en": {
@@ -625,6 +685,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "帮助改进 App。只发送城市名和使用情况，不发送坐标或任何个人信息。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Helps improve the app. Only the city name and usage are sent, never coordinates or personal information."
           }
         }
       }
@@ -835,6 +905,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Contemporary"
+          }
+        }
+      }
+    },
+    "百度地图": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baidu Maps"
           }
         }
       }
@@ -1070,42 +1150,12 @@
         }
       }
     },
-    "附近的历史": {
+    "高德地图": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nearby History"
-          }
-        }
-      }
-    },
-    "你的坐标只在本机使用：附近查询全部在本机完成，App 没有账号，不上传坐标或行程。匿名使用统计只发送城市名、使用情况和设备型号等基本信息，可以随时关闭。": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your coordinates are used only on this device: every nearby search runs locally, the app has no accounts, and no coordinates or trips are uploaded. Anonymous usage statistics send only the city name, usage and basics such as the device model, and can be turned off at any time."
-          }
-        }
-      }
-    },
-    "匿名使用统计": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anonymous usage statistics"
-          }
-        }
-      }
-    },
-    "帮助改进 App。只发送城市名和使用情况，不发送坐标或任何个人信息。": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Helps improve the app. Only the city name and usage are sent, never coordinates or personal information."
+            "value": "Amap"
           }
         }
       }

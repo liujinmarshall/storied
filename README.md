@@ -2,9 +2,9 @@
 
 **English** · [简体中文](README.zh.md)
 
-Storied is an iPhone and iPad app that tells you what happened where you are standing, and who lived there before you. It works offline, in English and Chinese, across eight cities.
+Storied is an iPhone and iPad app that tells you what happened where you are standing, and who lived there before you. It works offline, in English and Chinese, across 33 cities.
 
-New here? The **[Explorer's Guide](docs/GUIDE.md)** shows how to use the app and suggests a first walk in each city.
+New here? The **[Explorer's Guide](docs/GUIDE.md)** shows how to use the app and suggests where to start in each city.
 
 <p>
   <img src="docs/images/nearby-en.jpg" width="240" alt="The Nearby list around Coit Tower in San Francisco">
@@ -12,25 +12,29 @@ New here? The **[Explorer's Guide](docs/GUIDE.md)** shows how to use the app and
   <img src="docs/images/map.jpg" width="240" alt="The map around Beihai and the Forbidden City in Beijing, with the app in Chinese">
 </p>
 
-> Storied is the project's new name. The app itself still shows its earlier name, "Nearby History" (附近的历史), and the code uses `HistoryNearby`.
+> Storied was first called "Nearby History" (附近的历史). Some screenshots still show that name, and the Xcode project is still `HistoryNearby`.
 
 ## What it does
 
 - **Nearby:** stories within 300 m to 5 km of you, ranked by how interesting they are and how close, each with a distance and direction.
 - **Map:** browse any part of a covered city, then list the stories around that point.
 - **Filters:** narrow by period and by category.
-- **Story pages:** a short summary, key dates, a link to the source, and walking directions through Apple Maps.
-- **Offline:** stories live in city packs on the device. Only map tiles, source articles and pack downloads need a connection.
-- **Private:** nearby searches run on the device. There are no accounts, and coordinates are never uploaded.
+- **Story pages:** a short summary, key dates and a link to the source.
+- **Pictures:** many stories have a picture from Wikimedia Commons, with its author and license. Up to 200 per city work offline.
+- **Directions:** one tap opens Apple Maps, on foot for places within 3 km. In mainland China, Amap and Baidu Maps are offered too if they are installed.
+- **Offline:** stories live in city packs on the device. Only map tiles, full-size pictures, source articles and pack downloads need a connection.
+- **Private:** nearby searches run on the device. There are no accounts, and coordinates are never uploaded. See [Privacy](#privacy-and-usage-statistics) for what loading a picture reveals.
 
 ## Cities
 
-| City | Stories | | City | Stories |
-|---|---:|---|---|---:|
-| Los Angeles | 4,391 | | Seattle | 2,059 |
-| SF Bay Area | 4,386 | | Shanghai | 1,930 |
-| Tokyo | 4,209 | | Nanjing | 722 |
-| Beijing | 4,134 | | Xiamen | 259 |
+80,562 stories in 33 cities.
+
+| Region | Cities (stories) |
+|---|---|
+| United States | New York 7,661 · SF Bay Area 4,332 · Los Angeles 4,315 · Washington, D.C. 3,821 · Boston 3,769 · Chicago 2,889 · Philadelphia 2,254 · Seattle 2,022 · San Diego 947 · New Orleans 812 |
+| Mainland China | Beijing 4,021 · Shanghai 1,800 · Guangzhou 720 · Nanjing 680 · Hangzhou 589 · Quanzhou 394 · Xi'an 393 · Chengdu 383 · Suzhou 378 · Xiamen 256 · Luoyang 156 |
+| Elsewhere in Asia | Tokyo 4,202 · Kyoto 4,190 · Hong Kong 2,285 · Taipei 1,049 · Seoul 726 |
+| Europe and Türkiye | London 11,984 · Berlin 4,142 · Paris 3,553 · Vienna 2,575 · Rome 1,812 · Istanbul 988 · Athens 464 |
 
 Counts are from [`packs/manifest.json`](packs/manifest.json), December 2026.
 
@@ -38,12 +42,12 @@ Counts are from [`packs/manifest.json`](packs/manifest.json), December 2026.
 
 ```
 ios/        SwiftUI app (iOS 26, iPhone and iPad)
-pipeline/   Python batch jobs that turn open data into one SQLite pack per city
+pipeline/   Python batch jobs that turn open data into city packs and picture files
 packs/      Pipeline output; only manifest.json is in git
 docs/       Explorer's Guide and images
 ```
 
-City packs (`*.sqlite`, `*.sqlite.deflate`) are not in git. **A fresh clone builds an app with no stories** until you generate a pack or copy in existing ones.
+City packs (`*.sqlite`, `*.sqlite.deflate`) and picture files (`*.photos`) are not in git; the full set of 33 is about 228 MB. **A fresh clone builds an app with no stories** until you generate a pack or copy in existing ones.
 
 ## Getting started
 
@@ -73,6 +77,15 @@ To write summaries with Claude, sign in with `ant auth login` or set `ANTHROPIC_
 python -m hn build xiamen --model claude-haiku-5-5 --bundle ../ios/HistoryNearby/BundledPacks
 ```
 
+Pictures are a separate, optional step, run after the pack exists. It needs macOS, because it uses `sips` to make the offline copies:
+
+```bash
+python -m hn.photos fetch xiamen
+python -m hn.photos build xiamen --bundle ../ios/HistoryNearby/BundledPacks
+```
+
+Look through the offline pictures before you ship them, and add any you don't want to `SKIP` in [`hn/photos.py`](pipeline/hn/photos.py).
+
 Other commands, run from `pipeline/`:
 
 | Command | What it does |
@@ -86,7 +99,7 @@ Other commands, run from `pipeline/`:
 
 `build` also accepts `--nrhp nrhp.csv` (a CSV export of the U.S. National Register), `--wenbao wenbao.csv` (Chinese heritage lists) and `--osm` (OpenStreetMap historic sites). Requests and summaries are cached in `pipeline/work/cache.sqlite`, so later runs fetch and pay only for what changed.
 
-The current Seattle, Los Angeles, Nanjing, Beijing and Tokyo packs were made with extra scripts in `pipeline/work/new5/`. That folder is not in git, so those exact packs cannot be rebuilt from this repository alone.
+Many of the current packs were made with extra scripts in `pipeline/work/new5/`. That folder is not in git, so those exact packs cannot be rebuilt from this repository alone.
 
 ### 2. Build the app
 
@@ -104,11 +117,14 @@ Put `manifest.json` and the `*.sqlite.deflate` files in any static folder served
 
 - **Ranking:** score × e^(−distance ÷ half the radius). A wide search still surfaces famous places further away, and a narrow one favors what is closest.
 - **Search:** a local SQLite database with an R*Tree spatial index.
-- **Coordinates:** stored as WGS-84. GCJ-02 positions found in the source data for mainland China are converted.
+- **Coordinates:** stored as WGS-84. GCJ-02 positions found in the source data for mainland China are converted. Directions convert back to GCJ-02 for Amap and Baidu Maps, and for Apple Maps when it uses that system. This has not been tested from inside mainland China.
+- **Pictures:** each city has a `.photos` file, separate from its pack. The app shows the offline copy first, then loads a 960-pixel version from Wikimedia.
 
 ## Privacy and usage statistics
 
 Location is requested only while the app is in use, and approximate location works too.
+
+Opening a story that has a picture downloads the larger version from Wikimedia, which can see your IP address and which picture was requested. Coordinates are not sent.
 
 The app can send anonymous usage statistics through [TelemetryDeck](https://telemetrydeck.com). Nothing is sent until you put an app ID in [`Analytics.swift`](ios/HistoryNearby/App/Analytics.swift), and people can turn it off on the City packs tab.
 
@@ -129,6 +145,7 @@ If you distribute the app, declare Device ID, Product Interaction and Coarse Loc
 |---|---|
 | Wikipedia | CC BY-SA 4.0; summaries are adaptations under the same license |
 | Wikidata | CC0 |
+| Wikimedia Commons pictures | Varies; author and license are shown under each picture |
 | National Register of Historic Places | U.S. National Park Service |
 | Chinese heritage lists | Published by government bodies |
 | OpenStreetMap | © OpenStreetMap contributors, ODbL |

@@ -4,6 +4,7 @@ __pycache__/
 packs/*.sqlite
 packs/*.deflate
 ios/HistoryNearby/BundledPacks/*.sqlite
+*.photos
 xcuserdata/
 DerivedData/
 

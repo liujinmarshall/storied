@@ -107,6 +107,7 @@ struct PacksView: View {
                     地点数据 © OpenStreetMap 贡献者（ODbL）。地图 © Apple 及其数据提供方。
                     """)
                 Text("你的坐标只在本机使用：附近查询全部在本机完成，App 没有账号，不上传坐标或行程。匿名使用统计只发送城市名、使用情况和设备型号等基本信息，可以随时关闭。")
+                Text("图片来自维基共享资源，作者和许可见每张图下方。打开有图片的故事时，App 会向维基媒体的服务器下载大图，对方能看到你的 IP 地址和所看的图片；不会发送坐标。")
             } header: { Text("关于") }
             .font(.footnote).foregroundStyle(.secondary)
         }

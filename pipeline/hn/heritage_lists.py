@@ -70,9 +70,46 @@ PAGES = {
         ("西安市文物保护单位", "市级文物保护单位", None),
     ] + [(f"{d}各级文物保护单位列表", None, None) for d in (
         "西安市新城区", "碑林区", "莲湖区", "雁塔区", "西安市长安区", "临潼区", "灞桥区", "未央区")],
+    "hangzhou": [
+        ("浙江省境内的全国重点文物保护单位列表", "全国重点文物保护单位", "杭州"),
+        ("浙江省文物保护单位", "省级文物保护单位", None),
+        ("杭州市文物保护单位", "市级文物保护单位", None),
+        ("杭州市各级文物保护单位列表", None, None),
+    ],
+    "suzhou": [
+        ("江苏省境内的全国重点文物保护单位列表", "全国重点文物保护单位", "苏州"),
+        ("苏州市境内的江苏省文物保护单位列表", "省级文物保护单位", None),
+        ("苏州市文物保护单位", "市级文物保护单位", None),
+    ] + [(f"{d}各级文物保护单位列表", None, None) for d in ("姑苏区", "虎丘区", "吴中区", "相城区", "吴江区")],
+    "guangzhou": [
+        ("广东省境内的全国重点文物保护单位列表", "全国重点文物保护单位", "广州"),
+        ("广州市境内的广东省文物保护单位列表", "省级文物保护单位", None),
+        ("广州市各级文物保护单位列表", None, None),
+    ] + [(f"{d}各级文物保护单位列表", None, None) for d in (
+        "越秀区", "荔湾区", "海珠区", "天河区", "黄埔区", "番禺区", "花都区")]
+    + [(f"{d}文物保护单位", "区级:", None) for d in ("海珠区", "天河区", "黄埔区", "番禺区", "花都区")]
+    + [("荔湾区文物保护单位列表", "区级:", None), ("南沙区不可移动文物列表", None, None)],
+    "luoyang": [
+        ("河南省境内的全国重点文物保护单位列表", "全国重点文物保护单位", "洛阳"),
+        ("洛阳市境内的河南省文物保护单位列表", "省级文物保护单位", None),
+        ("洛阳市文物保护单位", "市级文物保护单位", None),
+    ] + [(f"{d}各级文物保护单位列表", None, None) for d in (
+        "老城区", "西工区", "瀍河回族区", "涧西区", "洛龙区", "偃师区", "孟津区")],
+    "quanzhou": [
+        ("福建省境内的全国重点文物保护单位列表", "全国重点文物保护单位", "泉州"),
+        ("第八批福建省文物保护单位", "省级文物保护单位", "泉州"),
+        ("第九批福建省文物保护单位", "省级文物保护单位", "泉州"),
+        ("泉州市文物保护单位", "市级文物保护单位", None),
+    ] + [(f"{d}各级文物保护单位列表", None, None) for d in ("鲤城区", "丰泽区", "洛江区", "晋江市", "石狮市", "惠安县")],
+    "chengdu": [
+        ("四川省境内的全国重点文物保护单位列表", "全国重点文物保护单位", "成都"),
+    ] + [(f"第{n}批四川省文物保护单位", "省级文物保护单位", "成都") for n in "六七八九十"] + [
+        ("成都市文物保护单位", "市级文物保护单位", None),
+    ] + [(f"{d}各级文物保护单位列表", None, None) for d in ("锦江区", "青羊区", "武侯区", "成华区", "温江区", "郫都区")],
 }
 # A province-wide page: only the parts under these headings ("===市===" or "====区====").
-SECTIONS = {("xian", "陕西省文物保护单位"): ("西安市", "秦都区", "渭城区")}
+SECTIONS = {("xian", "陕西省文物保护单位"): ("西安市", "秦都区", "渭城区"),
+            ("hangzhou", "浙江省文物保护单位"): ("上城区", "拱墅区", "西湖区", "萧山区", "余杭区", "临平区")}
 
 
 def _sections(text: str, wanted: tuple[str, ...]) -> str:
@@ -155,6 +192,10 @@ def _link_target(cell: str) -> str | None:
     return None
 
 
+CODE = re.compile(r"^[\d\s\-－—.]*$|^第.{1,3}批")  # a list number where a name should be
+NOT_NAME = re.compile(r"^(新石器时代|[夏商周秦汉晋隋唐宋元明清](朝|代)?|民国|现代|近代)?([至、,\-－—]([夏商周秦汉晋隋唐宋元明清](朝|代)?|民国))*$"
+                      r"|^(古建筑|古墓葬|古遗址|近现代重要史迹|石窟寺及石刻|革命遗址)\S*$")  # an era or a type in the name's place
+
 HEADER_KEYS = {
     "name": ("名称",), "era": ("年代", "时代"), "addr": ("地址", "地点", "区位", "所在地", "位置", "所在"),
     "coord": ("坐标",), "kind": ("类别", "类型"),
@@ -178,6 +219,13 @@ def parse_page(text: str, page_level: str | None, must_contain: str | None) -> l
         get = lambda k: cells[header[k]] if k in header and header[k] < len(cells) else ""  # noqa: E731
         raw_name = get("name")
         name = clean(raw_name)
+        i = header["name"]
+        if CODE.match(name) and i + 1 < len(cells) and not CODE.match(clean(cells[i + 1])):
+            raw_name = cells[i + 1]  # number and name written the other way round
+            name = clean(raw_name)
+        if CODE.match(name) or NOT_NAME.match(name):
+            return
+        name = name.lstrip("|").rstrip("、，")
         if not name or len(name) > 40 or name.isdigit():
             return
         addr = clean(get("addr"))
@@ -225,7 +273,7 @@ def parse_page(text: str, page_level: str | None, must_contain: str | None) -> l
             if "colspan" in line:
                 continue  # a batch divider row like 第一批
             body = line[1:].lstrip("|")
-            heads = [clean(_attrs_off(x)) for x in (body.split("!!") if "!!" in body else body.split("||"))]
+            heads = [clean(_attrs_off(x)).replace(" ", "") for x in (body.split("!!") if "!!" in body else body.split("||"))]
             found = {}
             for i, hd in enumerate(heads):
                 for key, cands in HEADER_KEYS.items():
@@ -256,10 +304,12 @@ def parse_bullets(text: str, level: str) -> list[dict]:
 
 
 def _single_heads(text: str) -> str:
-    """Folds header rows written one '!' per line into one '!a !! b' line."""
+    """Folds a header row written over several '!' lines into one '!a !! b' line."""
     out, buf = [], []
     for line in text.splitlines():
-        if line.startswith("!") and "row" not in line.split("|")[0] and "colspan" not in line and "rowspan" not in line and "!!" not in line:
+        if line.startswith("!") and "!!" not in line and clean(_attrs_off(line[1:])).isdigit():
+            line = '! scope="row" |' + clean(_attrs_off(line[1:]))  # a row number written as a header cell
+        if line.startswith("!") and "row" not in line.split("|")[0] and "colspan" not in line and "rowspan" not in line:
             buf.append(line[1:])
             continue
         if buf:

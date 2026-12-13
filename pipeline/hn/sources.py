@@ -16,6 +16,7 @@ from __future__ import annotations
 import csv
 import re
 import time
+import urllib.error
 from pathlib import Path
 
 from .cache import Cache
@@ -74,6 +75,59 @@ def load_nrhp(path: Path, bbox) -> list[dict]:
     return out
 
 
+_FORMER = re.compile(r"(旧址|遗址|故址|原址|旧居|故居|建筑群|建筑|及.*)$")
+
+
+_COMMON = {"石狮", "密檐塔", "银杏树", "朝阳洞", "观音洞", "土地庙", "关帝庙", "城隍庙", "观音庙", "龙王庙", "古井", "石桥",
+           "石塔", "古塔", "水塔", "戏台", "古戏台", "牌坊", "石牌坊", "碉楼", "炮楼", "宗祠", "祠堂", "民居", "旗杆石"}
+
+
+def _core(t: str, city: str) -> str:
+    t = re.sub(r"[（(][^）)]*[）)]|[\s·・“”\"'—-]", "", t)
+    for p in (city + "市", city):
+        if t.startswith(p) and len(t) - len(p) >= 2:
+            t = t[len(p):]
+            break
+    return t
+
+
+def same_place(hit: dict, name: str, addr: str, city: str) -> bool:
+    """Whether a Nominatim hit is the listed site. Its search is fuzzy: 洞桥 (a bridge in Fuyang) gives
+    Hangzhou railway station. So the hit must carry the site's name, or the address's road and house
+    number, and must not lie in another town or subdistrict than the one the address names."""
+    if int(hit.get("place_rank", 0)) < 26:
+        return False
+    parts = [p.strip() for p in hit.get("display_name", "").split(",")]
+    towns = r"[一-鿿]{2,4}?(?:街道|镇|乡)(?!政府|人民)"
+    said = re.findall(towns, re.sub(r"^.*?[市区县](?=[一-鿿]{2,4}(?:街道|镇|乡))", "", addr))
+    found = [p for p in parts if re.fullmatch(r"[一-鿿]{2,5}(?:街道|镇|乡)", p)]
+    if said and found and not any(a.endswith(b) or b.endswith(a) for a in said for b in found):
+        return False
+    area = re.findall(r"([一-鿿]{2}[区县])", addr[:8])
+    areas = [p for p in parts if re.fullmatch(r"[一-鿿]{2,4}[区县]", p)]
+    if area and areas and not said and area[0] not in areas:
+        return False
+    # A namesake on another road (the old HSBC building on the Bund, the new one in Lujiazui).
+    roads = re.findall(r"[一-鿿]{2,5}?[路街巷弄]", re.sub(towns, "", addr))
+    on = [p for p in parts[1:4] if re.fullmatch(r"[一-鿿]{2,8}[路街巷弄]", p)]
+    if roads and on and not (said and found) and not any(r.endswith(p) or p.endswith(r) for r in roads for p in on):
+        return False
+    a, b = _core(name, city), _core(hit.get("name") or parts[0], city)
+    if a in _COMMON or a.startswith("原"):
+        a = ""  # says nothing about which one, or the institution has since moved
+    if hit.get("category") != "highway" or a.endswith(("路", "街", "巷", "桥", "道")):
+        if len(a) >= 2 and len(b) >= 2 and (a == b or _FORMER.sub("", a) == _FORMER.sub("", b) != ""):
+            return True
+        if min(len(a), len(b)) >= 4 and (a in b or b in a):
+            return True
+    m = re.search(r"([一-鿿]{1,6}[路街弄巷道])(\d+)(?:号|弄)", addr)
+    if not m:
+        return False
+    road = [p for p in parts if re.search(r"[路街弄巷道]$", p) and (m[1].endswith(p) or p.endswith(m[1]))]
+    number = [p for p in parts[:3] if re.fullmatch(m[2] + r"号?", p)]
+    return bool(road and number)
+
+
 def load_wenbao(path: Path, city_name_zh: str, bbox, http: Http, cache: Cache, locate=None) -> list[dict]:
     """Rows of a heritage-list CSV (名称,时代,地址,城市[,lat,lon,级别,类别,条目]).
     Rows without coordinates go to locate(row) first (e.g. an OSM or Wikipedia
@@ -114,13 +168,18 @@ def load_wenbao(path: Path, city_name_zh: str, bbox, http: Http, cache: Cache, l
                     hit = cache.get("nominatim", q)
                     if hit is None:
                         time.sleep(1.1)
-                        res = http.get_json("https://nominatim.openstreetmap.org/search",
-                                            {"q": q, "format": "jsonv2", "limit": 1,
-                                             "viewbox": f"{w},{n},{e},{s}", "bounded": 1}, throttle=False)
+                        try:
+                            res = http.get_json("https://nominatim.openstreetmap.org/search",
+                                                {"q": q, "format": "jsonv2", "limit": 1,
+                                                 "viewbox": f"{w},{n},{e},{s}", "bounded": 1}, throttle=False)
+                        except urllib.error.HTTPError as err:
+                            if err.code != 400:
+                                raise
+                            res = []  # a very long list address is refused: no hit
                         hit = res[0] if res else {}
                         cache.put("nominatim", q, hit)
                         cache.commit()
-                    if hit and int(hit.get("place_rank", 0)) >= 26:
+                    if hit and same_place(hit, name, addr, city_name_zh):
                         lat, lon, how = float(hit["lat"]), float(hit["lon"]), "nominatim"
                         break
             if lat is None or not (s <= lat <= n and w <= lon <= e):

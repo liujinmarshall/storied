@@ -9,6 +9,9 @@ struct StoryDetailView: View {
     @State private var showOther = false
     /// Coming back from another tab is not a second view.
     @State private var counted = false
+    @State private var photo: StoryPhoto?
+    @State private var otherMaps: [Directions.OtherApp] = []
+    @State private var openingMaps = false
     @Environment(\.horizontalSizeClass) private var width
 
     var body: some View {
@@ -21,6 +24,8 @@ struct StoryDetailView: View {
                         Text(AppLanguage.isEnglish ? story.titleZh : story.titleEn).font(.subheadline).foregroundStyle(.secondary)
                     }
                 }
+
+                if let photo { StoryPhotoView(photo: photo, title: story.displayTitle) }
 
                 chips
 
@@ -61,11 +66,12 @@ struct StoryDetailView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 12))
 
                 VStack(spacing: 10) {
+                    directionsButtons
                     if let url = story.primaryURL {
                         Button { openURL(url) } label: {
                             Label("阅读原文", systemImage: "doc.text").frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.bordered)
                     }
                     if let alt = story.secondaryURL {
                         Button { openURL(alt) } label: {
@@ -73,10 +79,6 @@ struct StoryDetailView: View {
                         }
                         .buttonStyle(.bordered)
                     }
-                    Button { openInMaps() } label: {
-                        Label("在“地图”中打开", systemImage: "map").frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.bordered)
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
@@ -91,7 +93,9 @@ struct StoryDetailView: View {
             .frame(maxWidth: .infinity)
         }
         .navigationBarTitleDisplayMode(.inline)
+        .task(id: story.id) { photo = model.packs.photo(for: story) }
         .onAppear {
+            otherMaps = Directions.available(for: story)
             guard !counted else { return }
             counted = true
             // No story id: with the distance it would place the user near a known point.
@@ -121,9 +125,28 @@ struct StoryDetailView: View {
             .background(color.opacity(0.12), in: Capsule())
     }
 
-    private func openInMaps() {
-        let item = MKMapItem(location: story.location, address: nil)
-        item.name = story.displayTitle
-        item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeWalking])
+    @ViewBuilder private var directionsButtons: some View {
+        let distance = model.nearby(story)?.distance
+        Button {
+            openingMaps = true
+            Task {
+                await Directions.openAppleMaps(to: story, distance: distance, user: model.location.location?.coordinate)
+                openingMaps = false
+            }
+        } label: {
+            Label("导航前往", systemImage: "arrow.triangle.turn.up.right.diamond.fill").frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.borderedProminent)
+        .disabled(openingMaps)
+        if !otherMaps.isEmpty {
+            HStack(spacing: 10) {
+                ForEach(otherMaps) { app in
+                    Button { Directions.open(app, to: story, distance: distance) } label: {
+                        Text(app.title).frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                }
+            }
+        }
     }
 }

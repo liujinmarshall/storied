@@ -2,9 +2,9 @@
 
 **English** · [简体中文](GUIDE.zh.md) · [Back to README](../README.md)
 
-Storied turns a walk into a history lesson you choose as you go. This guide covers the basics, some ways to play, and a first walk in each of the eight cities.
+Storied turns a walk into a history lesson you choose as you go. This guide covers the basics, some ways to play, a first walk in eight cities, and places to start in the other 25.
 
-The app on your phone is currently labeled **Nearby History**.
+Some screenshots still show the app's earlier name, **Nearby History**.
 
 ## Your first five minutes
 
@@ -12,11 +12,11 @@ The app on your phone is currently labeled **Nearby History**.
 2. **Look at the Nearby tab.** It lists stories within 1 km, with the best mix of interesting and close at the top.
 3. **Follow the arrow.** Each row shows how far away a place is and its compass direction. The small arrow is drawn with north at the top; it does not turn as you turn.
 4. **Tap a story** to read it.
-5. **Tap Open in Maps** for walking directions.
+5. **Tap Directions** to go there with Apple Maps.
 
 <p>
   <img src="images/nearby-en.jpg" width="240" alt="The Nearby list, with distance and direction on the right">
-  <img src="images/detail-en.jpg" width="240" alt="A story page with summary, map and links">
+  <img src="images/detail-en.jpg" width="240" alt="A story page with a picture, summary and map">
   <img src="images/filters-en.jpg" width="240" alt="The Filters sheet with distance and period">
 </p>
 
@@ -27,7 +27,7 @@ The app on your phone is currently labeled **Nearby History**.
 Pull down to refresh the list. Tap the filter button at the top right to change what you see:
 
 - **Distance:** 300 m, 500 m, 1 km, 2 km, 3 km or 5 km.
-- **Period:** centuries in the United States and Japan. Mainland China uses Ancient (before 1368), Ming–Qing (1368–1839), Modern (1840–1949) and Contemporary (1950 on).
+- **Period:** centuries in most cities. Mainland China uses Ancient (before 1368), Ming–Qing (1368–1839), Modern (1840–1949) and Contemporary (1950 on).
 - **Category:** Events, People, Buildings & sites, War & military, Aviation & transport, Geology & nature.
 
 You can pick several at once. With nothing selected, everything is shown.
@@ -42,7 +42,11 @@ To explore somewhere else, move the map there and tap **List stories here**. The
 
 ### Story pages
 
-You get a short summary, key dates and a small map. Some stories also have a **Why it's interesting** note. Expand **中文** to read the Chinese version. **Read the article** opens the source.
+You get a short summary, key dates and a small map, and often a picture. Some stories also have a **Why it's interesting** note. Expand **中文** to read the Chinese version. **Read the article** opens the source.
+
+**Directions** opens Apple Maps, with a walking route if the place is within 3 km. In mainland China you also see **Amap** and **Baidu Maps** if they are installed. Check the destination on the map before you set off there, because map positions in mainland China can be off by a few hundred meters.
+
+Under each picture, tap the author to see the original on Wikimedia Commons, or tap the license to read its terms. Not every story has a picture.
 
 Summaries marked **AI summary** or **AI translation** can contain mistakes, so check the source when a detail matters.
 
@@ -54,7 +58,7 @@ This tab lists the cities on your device. You can also import a pack from Files,
 
 The list and the story sit side by side, and on the map a story opens in a panel beside it.
 
-<img src="images/ipad.jpg" width="600" alt="Storied on iPad, with the list on the left and a story on the right">
+<img src="images/ipad.jpg" width="480" alt="Storied on iPad, with the list on the left and the story of Coit Tower on the right">
 
 ## Ways to play
 
@@ -65,7 +69,7 @@ The list and the story sit side by side, and on the map a story opens in a panel
 - **Story roulette.** One person picks a number from 1 to 10. Everyone walks to that story on the list, and whoever picked reads it aloud.
 - **Armchair travel.** Drop the map on a city on the other side of the world and list its stories.
 
-## A first walk in each city
+## A first walk in eight cities
 
 Every stop is a story in the app. Distances add up the straight lines between stops, so the actual walk is longer. Opening hours and access change, so check before you go.
 
@@ -144,9 +148,41 @@ Also look up the **Battle of Amoy**, fought over the island and Xiamen in 1841.
 
 Also look up the **Battle of Ueno**, fought here on July 4, 1868.
 
+## Where to start in the other 25 cities
+
+These are stories to look for, not a route, and some are far apart. Move the map to the city, tap **List stories here**, and raise the distance if you need to.
+
+| City | Look for |
+|---|---|
+| New York | Trinity Church · Federal Hall · Woolworth Building · Brooklyn Bridge · African Burial Ground |
+| Washington, D.C. | White House · Washington Monument · Lincoln Memorial · Petersen House |
+| Boston | Boston Common · Old State House · Faneuil Hall · Paul Revere House · Old North Church |
+| Chicago | Chicago Water Tower · Tribune Tower · Chicago Cultural Center · Rookery Building · SS Eastland disaster |
+| Philadelphia | Independence Hall · Liberty Bell · Carpenters' Hall · Elfreth's Alley · Betsy Ross House |
+| San Diego | Star of India · Gaslamp Quarter · Balboa Park · Whaley House |
+| New Orleans | Jackson Square · The Cabildo · Old Ursuline Convent · French Market · Preservation Hall |
+| Guangzhou | Chen Clan Ancestral Hall · Sacred Heart Cathedral · Shamian Island · Zhenhai Tower |
+| Hangzhou | Leifeng Pagoda · Broken Bridge · Yue Fei Temple · Lingyin Temple |
+| Quanzhou | Kaiyuan Temple · Qingjing Mosque · Deji Gate Site · Luoyang Bridge |
+| Xi'an | Bell Tower of Xi'an · Great Mosque of Xi'an · Stele Forest · Giant Wild Goose Pagoda |
+| Chengdu | Wuhou Shrine · Du Fu Thatched Cottage · Kuanzhai Alleys · Tomb of Wang Jian |
+| Suzhou | Humble Administrator's Garden · Lion Grove Garden · Pingjiang Road · Twin Pagodas of Suzhou |
+| Luoyang | Longmen Grottoes · White Horse Temple · Yingtian Gate · Luze Guild Hall |
+| Kyoto | Kiyomizu-dera · Yasaka Shrine · Kennin-ji · Chion-in |
+| Hong Kong | Man Mo Temple, Sheung Wan · Tai Kwun · Possession Point · Statue Square |
+| Taipei | Presidential Office Building · North Gate (Cheng'en Gate) · The Red House · Bangka Longshan Temple |
+| Seoul | Gyeongbokgung Palace · Bukchon Hanok Village · Changdeokgung Palace · Sungnyemun (Namdaemun) |
+| London | Tower of London · Tower Bridge · Monument to the Great Fire of London · Leadenhall Market |
+| Berlin | Brandenburg Gate · Reichstag · Checkpoint Charlie · Bebelplatz |
+| Paris | Notre-Dame de Paris · Sainte-Chapelle · Pont Neuf · Panthéon |
+| Vienna | St. Stephen's Cathedral · Hofburg Palace · Vienna State Opera · Karlskirche |
+| Rome | Colosseum · Roman Forum · Pantheon · Piazza Navona |
+| Istanbul | Hagia Sophia · Basilica Cistern · Hippodrome · Grand Bazaar |
+| Athens | Parthenon · Theatre of Dionysus · Ancient Agora · Tower of the Winds |
+
 ## Before you go
 
-- **Going offline?** Stories, lists and filters work without a connection. Map tiles and source articles do not.
+- **Going offline?** Stories, lists and filters work without a connection, and so do up to 200 pictures per city. Map tiles, other pictures and source articles do not.
 - **Saving battery?** Location stops when the app is in the background.
 - **Stay aware.** Read when you have stopped, and watch for traffic.
 - **Be considerate.** Some places are homes, places of worship or memorials. A story in the app does not mean a place is open to visitors.
@@ -160,8 +196,9 @@ Also look up the **Battle of Ueno**, fought here on July 4, 1868.
 | No stories within the distance | Choose a larger distance or clear filters |
 | Precise location is off | The list still works, but uses your approximate location. Turn on Precise Location in iOS Settings for better distances |
 | The app is in the wrong language | On City packs, tap **Language / 语言** and change it in iOS Settings |
+| A story has no picture | Many have none. Others need a connection the first time you open them |
 | No city packs yet | Import a pack, or enter a pack address if someone gave you one |
 
 ## Your privacy
 
-Your coordinates stay on your device. If usage statistics are set up in your build, they include the city name and a rough distance range to the stories you open, never your coordinates or which story you read. You can turn them off on the City packs tab.
+Your coordinates stay on your device. When you open a story with a picture, the app downloads the larger version from Wikimedia, which can see your IP address and which picture you opened. If usage statistics are set up in your build, they include the city name and a rough distance range to the stories you open, never your coordinates or which story you read. You can turn them off on the City packs tab.
