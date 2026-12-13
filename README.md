@@ -1,87 +1,138 @@
-# 附近的历史
+# Storied
 
-打开就告诉你脚下这片地方发生过什么、谁在这里生活过。城市：旧金山湾区、厦门、上海、西雅图、洛杉矶、南京、北京、东京；只给自己用的 TestFlight 版本。
-需求见 Claude Docs《附近的历史 App 需求文档》。
+**English** · [简体中文](README.zh.md)
+
+Storied is an iPhone and iPad app that tells you what happened where you are standing, and who lived there before you. It works offline, in English and Chinese, across eight cities.
+
+New here? The **[Explorer's Guide](docs/GUIDE.md)** shows how to use the app and suggests a first walk in each city.
+
+<p>
+  <img src="docs/images/nearby-en.jpg" width="240" alt="The Nearby list around Coit Tower in San Francisco">
+  <img src="docs/images/detail-en.jpg" width="240" alt="The story page for Coit Tower">
+  <img src="docs/images/map.jpg" width="240" alt="The map around Beihai and the Forbidden City in Beijing, with the app in Chinese">
+</p>
+
+> Storied is the project's new name. The app itself still shows its earlier name, "Nearby History" (附近的历史), and the code uses `HistoryNearby`.
+
+## What it does
+
+- **Nearby:** stories within 300 m to 5 km of you, ranked by how interesting they are and how close, each with a distance and direction.
+- **Map:** browse any part of a covered city, then list the stories around that point.
+- **Filters:** narrow by period and by category.
+- **Story pages:** a short summary, key dates, a link to the source, and walking directions through Apple Maps.
+- **Offline:** stories live in city packs on the device. Only map tiles, source articles and pack downloads need a connection.
+- **Private:** nearby searches run on the device. There are no accounts, and coordinates are never uploaded.
+
+## Cities
+
+| City | Stories | | City | Stories |
+|---|---:|---|---|---:|
+| Los Angeles | 4,391 | | Seattle | 2,059 |
+| SF Bay Area | 4,386 | | Shanghai | 1,930 |
+| Tokyo | 4,209 | | Nanjing | 722 |
+| Beijing | 4,134 | | Xiamen | 259 |
+
+Counts are from [`packs/manifest.json`](packs/manifest.json), December 2026.
+
+## Repository
 
 ```
-pipeline/   Python 批处理：Wikidata + 维基百科（中英）+ NRHP + 文保名录 → 每城一个 SQLite 城市包
-ios/        SwiftUI App（iOS 26）：附近列表、地图（聚合）、年代/类别筛选、详情页、离线城市包
-packs/      pipeline 的产出（manifest.json、*.sqlite、*.sqlite.deflate）
+ios/        SwiftUI app (iOS 26, iPhone and iPad)
+pipeline/   Python batch jobs that turn open data into one SQLite pack per city
+packs/      Pipeline output; only manifest.json is in git
+docs/       Explorer's Guide and images
 ```
 
-## 1. 生成城市包
+City packs (`*.sqlite`, `*.sqlite.deflate`) are not in git. **A fresh clone builds an app with no stories** until you generate a pack or copy in existing ones.
 
-需要 Python 3.10+。在 `pipeline/` 下：
+## Getting started
+
+### 1. Generate a city pack
+
+You need Python 3.10 or newer.
 
 ```bash
+cd pipeline
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-export WIKI_CONTACT="https://example.com/your-contact"   # 维基要求 User-Agent 带联系方式
-export WIKIMEDIA_TOKEN=...   # 可选：OAuth 2 访问令牌，限流从每小时 500 次升到 10,000 次
 
-# 先不用 AI，直接用维基导言，验证数据密度和覆盖率（免费）
+# Wikimedia asks for contact details in the User-Agent
+export WIKI_CONTACT="https://example.com/your-contact"
+# Optional OAuth 2 token: raises the limit from about 500 to 10,000 requests an hour
+export WIKIMEDIA_TOKEN=...
+
+# Free: uses Wikipedia introductions as they are, with no AI summaries
 python -m hn build xiamen --no-ai --bundle ../ios/HistoryNearby/BundledPacks
-python -m hn build shanghai bayarea --no-ai --bundle ../ios/HistoryNearby/BundledPacks
-
-# 摘要模型对比：同 200 条跑 Opus 5.5 和 Haiku 5.5，导出 work/compare_xiamen.csv
-ant auth login   # 或 export ANTHROPIC_API_KEY=...
-python -m hn compare xiamen --n 200 --yes
-
-# 选定模型后正式生成（会先打印费用估算，加 --yes 才提交批处理）
-python -m hn build bayarea xiamen shanghai --model claude-haiku-5-5 --yes --bundle ../ios/HistoryNearby/BundledPacks
-
-# 西雅图、洛杉矶、南京、北京、东京用这个重建（产出在 work/new5/packs）
-work/new5/build.sh tokyo
-
-python -m hn gcj beijing           # 找出内地城市里的 GCJ-02 坐标，写进 data/gcj02.csv；build 和 repack 会自动转换
-
-python -m hn coverage            # 每城 50 个随机点，1 公里内 ≥10 条的比例（目标 ≥90%）
-python -m hn review xiamen       # 导出 100 条人工抽检/打分表
 ```
 
-可选来源：`--nrhp nrhp.csv`（NPS 下载后导出 CSV）、`--wenbao wenbao.csv`（列：名称、时代、地址、城市，可带 lat/lon；没坐标的用 OpenStreetMap Nominatim 编码，不用高德/百度）。
+`--bundle` copies the pack to where Xcode picks it up. Xiamen is the smallest city and a good first try. Without a token, requests go out every 7.5 seconds, so a large city such as the Bay Area takes one to two hours.
 
-- 所有请求和摘要都缓存在 `pipeline/work/cache.sqlite`；每月重跑只抓新的、只给新增或改动的条目付费。
-- 匿名访问维基很慢（每 7.5 秒一次）：湾区约需 1–2 小时，带 `WIKIMEDIA_TOKEN` 快 20 倍。
-- `python -m pytest tests` 跑离线测试。
+To write summaries with Claude, sign in with `ant auth login` or set `ANTHROPIC_API_KEY`. The command prints a cost estimate, and submits the paid batch only if you add `--yes`:
 
-## 2. 构建 App
+```bash
+python -m hn build xiamen --model claude-haiku-5-5 --bundle ../ios/HistoryNearby/BundledPacks
+```
 
-1. 用 Xcode 26 或更新版本打开 `ios/HistoryNearby.xcodeproj`。
-2. 选中 target → Signing & Capabilities，选你的 Team，把 Bundle Identifier 改成你自己的（现在是 `com.historynearby.app`）。
-3. `--bundle` 生成的 `*.sqlite` 放在 `ios/HistoryNearby/BundledPacks/`，构建时自动打进 App，装上就能离线用。
-4. 上 TestFlight：Product → Archive → Distribute App → TestFlight & App Store（只内部测试，不上架）。
+Other commands, run from `pipeline/`:
 
-## 3. 在线更新（可选）
+| Command | What it does |
+|---|---|
+| `python -m hn compare xiamen --n 200` | Compares two summary models on the same entries |
+| `python -m hn coverage` | Checks story density at 50 random points per city |
+| `python -m hn review xiamen` | Exports 100 entries for manual checking |
+| `python -m hn gcj beijing` | Finds GCJ-02 coordinates in mainland China packs and records them in `data/gcj02.csv` |
+| `python -m hn repack xiamen` | Rewrites a pack offline and applies `translations/en.jsonl` |
+| `python -m pytest tests` | Runs the offline tests (first run `pip install pytest`) |
 
-把 `packs/manifest.json` 和 `*.sqlite.deflate` 放到任何 HTTPS 静态目录（对象存储、TrueNAS 上的网页服务等），在 App 的“城市包”页填这个目录地址。App 打开时检查更新，下载后校验 SHA-256；也可以用隔空投送把 `.sqlite` 发到手机，在“城市包”里导入。
+`build` also accepts `--nrhp nrhp.csv` (a CSV export of the U.S. National Register), `--wenbao wenbao.csv` (Chinese heritage lists) and `--osm` (OpenStreetMap historic sites). Requests and summaries are cached in `pipeline/work/cache.sqlite`, so later runs fetch and pay only for what changed.
 
-## 4. 使用统计（TelemetryDeck）
+The current Seattle, Los Angeles, Nanjing, Beijing and Tokyo packs were made with extra scripts in `pipeline/work/new5/`. That folder is not in git, so those exact packs cannot be rebuilt from this repository alone.
 
-在 [dashboard.telemetrydeck.com](https://dashboard.telemetrydeck.com) 建一个 App，把 App ID 填到 `ios/HistoryNearby/App/Analytics.swift` 的 `appID`。没填之前不初始化、不发送任何东西。用户可以在“城市包”页关掉“匿名使用统计”。
+### 2. Build the app
 
-| 事件 | 什么时候 | 参数 |
+1. Open `ios/HistoryNearby.xcodeproj` in Xcode 26 or newer.
+2. Under **Signing & Capabilities**, choose your team and change the bundle identifier from `com.historynearby.app` to your own.
+3. Check that at least one `.sqlite` pack is in `ios/HistoryNearby/BundledPacks/`, then run.
+
+For TestFlight, use **Product → Archive → Distribute App**.
+
+### 3. Host pack updates (optional)
+
+Put `manifest.json` and the `*.sqlite.deflate` files in any static folder served over HTTPS, then enter its address on the app's **City packs** tab. The app checks for updates when it opens and verifies each download with SHA-256. There is no public pack server. You can also import a pack from Files.
+
+## How it works
+
+- **Ranking:** score × e^(−distance ÷ half the radius). A wide search still surfaces famous places further away, and a narrow one favors what is closest.
+- **Search:** a local SQLite database with an R*Tree spatial index.
+- **Coordinates:** stored as WGS-84. GCJ-02 positions found in the source data for mainland China are converted.
+
+## Privacy and usage statistics
+
+Location is requested only while the app is in use, and approximate location works too.
+
+The app can send anonymous usage statistics through [TelemetryDeck](https://telemetrydeck.com). Nothing is sent until you put an app ID in [`Analytics.swift`](ios/HistoryNearby/App/Analytics.swift), and people can turn it off on the City packs tab.
+
+| Event | When | Parameters |
 |---|---|---|
-| `App.opened` | 每次回到前台一次（等到定位，最多 8 秒） | `city`、`locationAuth`（precise / approximate / denied / notDetermined）、`browsing` |
-| `Story.viewed` | 打开详情页 | `storyCity`、`userCity`、`distanceBucket`（<300m、300m-1km、1-5km、>5km、无定位） |
-| `Map.browsedPoint` | 在地图上点“看这里的故事列表” | `city` |
-| `Pack.downloaded` / `Pack.updated` | 在线下载或更新城市包成功 | `city` |
+| `App.opened` | Each return to the foreground | `city`, `locationAuth`, `browsing` |
+| `Story.viewed` | A story page opens | `storyCity`, `userCity`, `distanceBucket` |
+| `Map.browsedPoint` | "List stories here" is tapped | `city` |
+| `Pack.downloaded`, `Pack.updated` | A pack download or update succeeds | `city` |
 
-- 城市是城市包的 id（`xiamen`、`bayarea`……），由手机上已安装城市包的范围判断，不联网反查。不在任何城市包里是“未覆盖”，没有定位是“未知”。
-- 不发送坐标，也不发送故事 id（故事 id 加距离能推出用户在哪个点附近）。SDK 自己还会发会话开始、设备型号、系统版本、语言、时区和一个哈希过的匿名设备 id。
-- iPad 上右栏会自动显示列表第一条，所以也会记一次 `Story.viewed`。
-- Debug 版发出的是测试信号：在 dashboard 打开 Test Mode 才看得到。TestFlight 和 App Store 版是正式信号。
+Coordinates and story IDs are never sent. The SDK adds session starts, device model, system version, language, time zone and a hashed anonymous device ID. Debug builds send test signals, which appear only in the dashboard's Test Mode.
 
-App Store Connect 的“App 隐私”要声明三项，用途都只选“分析”，都不关联身份、不用于跟踪：
+If you distribute the app, declare Device ID, Product Interaction and Coarse Location in App Store Connect, for analytics only, not linked to identity and not used for tracking. If you change what the app collects, update [`PrivacyInfo.xcprivacy`](ios/HistoryNearby/PrivacyInfo.xcprivacy) as well.
 
-- 设备 ID、产品交互：按 [TelemetryDeck 的说明](https://docs.telemetrydeck.com/articles/apple-app-privacy/)。
-- 粗略位置：因为我们发送城市名（TelemetryDeck 的说明没有提到位置）。
+## Sources and licenses
 
-App 自己的隐私清单是 `ios/HistoryNearby/PrivacyInfo.xcprivacy`，声明了上面三项，以及用到 UserDefaults（理由 CA92.1，只存 App 自己的设置）。SDK 另带一份，只有设备 ID 和产品交互。以后 App 多收集一种数据，或用到文件时间、磁盘空间、开机时间这类需要说明理由的 API，要同时改这个文件和 App Store Connect 的声明。
+| Source | License or publisher |
+|---|---|
+| Wikipedia | CC BY-SA 4.0; summaries are adaptations under the same license |
+| Wikidata | CC0 |
+| National Register of Historic Places | U.S. National Park Service |
+| Chinese heritage lists | Published by government bodies |
+| OpenStreetMap | © OpenStreetMap contributors, ODbL |
 
-## 设计要点
+Many summaries and translations were written by AI and are labeled that way in the app. They can be wrong, so check the linked source before relying on one.
 
-- 坐标不离开手机：附近查询全在本机 SQLite（R*Tree 空间索引）里做，没有账号。匿名统计只发城市名（见“使用统计”），可以关闭。只申请“使用 App 期间”定位；关掉精确位置也能用。
-- 排序 = 有趣程度 × exp(−距离 / (半径/2))。半径 300 米到 5 公里。
-- 坐标全部按 WGS-84 存。MapKit 在中国大陆是否需要转 GCJ-02，按需求文档在厦门实测后再定。
-- 维基内容 CC BY-SA 4.0：详情页标注来源、授权、原文链接；AI 改写的摘要同样按 CC BY-SA 4.0，并标“AI 摘要”。
-- 第一版不做：走近提醒、兴趣偏好、收藏、报告错误（P1）；HMDB 正文。
+This repository has no license for its code yet.
